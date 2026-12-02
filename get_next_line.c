@@ -6,7 +6,7 @@
 /*   By: yibn-yah <yibn-yah@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/23 08:43:09 by yibn-yah          #+#    #+#             */
-/*   Updated: 2026/12/01 14:49:49 by yibn-yah         ###   ########.fr       */
+/*   Updated: 2026/12/02 11:14:02 by yibn-yah         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,11 +59,6 @@ char	*get_line(char *stash)
 	while (stash[i] != '\0' && stash[i] != '\n')
 		i++;
 	line = ft_substr(stash, 0, i + 1);
-	if (line == NULL)
-	{
-		free(stash);
-		return (NULL);
-	}
 	return (line);
 }
 

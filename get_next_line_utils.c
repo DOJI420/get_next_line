@@ -6,7 +6,7 @@
 /*   By: yibn-yah <yibn-yah@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/23 08:43:04 by yibn-yah          #+#    #+#             */
-/*   Updated: 2026/12/01 14:50:09 by yibn-yah         ###   ########.fr       */
+/*   Updated: 2026/12/02 11:20:51 by yibn-yah         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -100,8 +100,8 @@ char	*ft_substr(const char *str, unsigned int start, size_t len)
 	s_len = ft_strlen(str);
 	if (start > s_len)
 		len = 0;
-	if (len > start - s_len)
-		len = start - s_len;
+	else if (len > s_len - start)
+		len = s_len - start;
 	sub = malloc((len + 1) * sizeof(char));
 	if (sub == NULL)
 		return (NULL);

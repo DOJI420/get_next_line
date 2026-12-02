@@ -1,6 +1,6 @@
 *This project has been created as part of the 42 curriculum by yibn-yah.*
 
-<h1 align="center">get_next_line</h1>
+<h1 align="center" style="font-size: 45px;">get_next_line</h1>
 
 ## Description
 
@@ -16,10 +16,15 @@ char	*get_next_line(int fd);
 
 * **Return value:** A null-terminated string representing the next line **(including the terminating `\n` character, unless `EOF` is reached without one)**, or `NULL` when there is nothing left to read or an error occurs.
 
-* **Project Files:**
+* **Mandatory Project Files:**
   * `get_next_line.h` — Header file containing function prototypes, standard includes, and the fallback `BUFFER_SIZE` macro.
   * `get_next_line.c` — Core reading, line extraction, and stash management logic.
   * `get_next_line_utils.c` — Custom string manipulation helpers (`ft_strlen`, `ft_strchr`, `ft_strjoin`, `ft_substr`).
+
+* **Bonus Project Files (Multiple File Descriptors):**
+  * `get_next_line_bonus.h` — Header file for the multi-FD implementation.
+  * `get_next_line_bonus.c` — Multi-descriptor reading and per-FD stash management logic.
+  * `get_next_line_utils_bonus.c` — String manipulation helper functions for the bonus build.
 
 ---
 
@@ -35,10 +40,17 @@ To handle arbitrary buffer sizes (from `BUFFER_SIZE=1` up to large values like `
 3. **Stash Trimming (`get_remained`):**
    * Any leftover characters after the extracted `\n` are sliced into a newly allocated string, the old `stash` is freed, and `stash` is updated to point to the remainder for the next `get_next_line()` call. If no characters remain, `stash` is freed and reset to `NULL`.
 
+### Bonus: Multiple File Descriptors (`stash[fd]`)
+
+To manage multiple open file descriptors simultaneously without losing each descriptor's reading state, the single static pointer is replaced with a **static array of pointers** (`static char *stash[1024]`):
+
+* **Isolated State:** Each active file descriptor indexes its own dedicated stash slot (`stash[fd]`), preventing leftover bytes from one descriptor from overwriting or mixing with another.
+* **Bounds & Leak Protection:** Calls validate `0 <= fd < 1024` before indexing the array to prevent out-of-bounds memory access, and safely free and reset `stash[fd]` to `NULL` upon `EOF` or error.
+
 ### Justification
 
 * **Memory Efficiency:** Only one line plus at most one `BUFFER_SIZE` chunk resides in heap memory at any time, avoiding full-file buffering.
-* **Modularity & Norm Compliance:** Splitting the workflow into `read_the_file`, `get_line`, `get_remained`, and `get_free` keeps each function concise (under 25 lines per 42 Norminette rules) and isolates error cleanup so any `malloc` or `read` failure safely frees allocated memory and returns `NULL`.
+* **Modularity & Norm Compliance:** Splitting the workflow into `read_the_file`, `get_line`, `get_remained`, and `my_free` keeps each function concise (under 25 lines per 42 Norminette rules) and isolates error cleanup so any `malloc` or `read` failure safely frees allocated memory and returns `NULL`.
 
 ---
 
@@ -48,14 +60,21 @@ To handle arbitrary buffer sizes (from `BUFFER_SIZE=1` up to large values like `
 
 Compile the source files together with your own `main.c` test file, passing `-D BUFFER_SIZE=(number)` to set the read chunk size:
 
+**Mandatory:**
 ```bash
 cc -Wall -Wextra -Werror -D BUFFER_SIZE=42 get_next_line.c get_next_line_utils.c main.c -o gnl
 ```
 
-*(If `-D BUFFER_SIZE` is omitted, `get_next_line.h` defaults to `BUFFER_SIZE 67`.)*
+**Bonus:**
+```bash
+cc -Wall -Wextra -Werror -D BUFFER_SIZE=42 get_next_line_bonus.c get_next_line_utils_bonus.c main_bonus.c -o gnl_bonus
+```
+
+*(If `-D BUFFER_SIZE` is not used while compiling, the header defaults to `BUFFER_SIZE 67`.)*
 
 ### Execution & Usage Example
 
+**Single File Descriptor:**
 ```c
 #include <fcntl.h>
 #include <stdio.h>
@@ -75,6 +94,39 @@ int	main(void)
 		free(line);
 	}
 	close(fd);
+	return (0);
+}
+```
+
+**Multiple File Descriptors (Bonus):**
+```c
+#include <fcntl.h>
+#include <stdio.h>
+#include "get_next_line_bonus.h"
+
+int	main(void)
+{
+	int		fd1;
+	int		fd2;
+	char	*line;
+
+	fd1 = open("file1.txt", O_RDONLY);
+	fd2 = open("file2.txt", O_RDONLY);
+
+	line = get_next_line(fd1); //
+	printf("fd1: %s", line);   // <--line1 in file1
+	free(line);                //
+
+	line = get_next_line(fd2); //
+	printf("fd2: %s", line);   // <--line1 in file2
+	free(line);                //
+
+	line = get_next_line(fd1); //
+	printf("fd1: %s", line);   // <--line2 in file1
+	free(line);                //
+
+	close(fd1);
+	close(fd2);
 	return (0);
 }
 ```
