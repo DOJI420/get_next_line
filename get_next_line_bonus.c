@@ -87,7 +87,7 @@ char	*get_next_line(int fd)
 	static char	*stash[1024];
 	char		*line;
 
-	if (fd < 0 || BUFFER_SIZE < 1 || fd >= 1024 )
+	if (fd < 0 || BUFFER_SIZE < 1 || fd >= 1024)
 		return (NULL);
 	stash[fd] = read_the_file(fd, stash[fd]);
 	if (stash[fd] == NULL)
