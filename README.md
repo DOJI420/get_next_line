@@ -30,27 +30,29 @@ char	*get_next_line(int fd);
 
 ## Algorithm & Technical Choices
 
-To handle arbitrary buffer sizes (from `BUFFER_SIZE=1` up to large values like `10000000`) cleanly and without reading an entire file into memory at once, the algorithm uses a **persistent static stash** (`static char *stash`) divided into three distinct stages per call:
+To handle any buffer size (from `BUFFER_SIZE=1` up to values like `10000000`) without loading a whole file into memory, the algorithm keeps a persistent static stash (`static char *stash`) and works in three stages per call. It first rejects invalid input: `BUFFER_SIZE < 1`, a negative fd, or `read(fd, 0, 0) < 0` (closed or invalid fd). In those cases it frees the stash and returns `NULL`, so a closed fd never returns leftover text.
 
-1. **Buffered Accumulation (`read_the_file`):**
-   * Before calling `read()`, the function checks whether `stash` already contains a newline (`\n`) from a previous call. If so, it skips unnecessary I/O operations.
-   * Otherwise, it allocates a temporary buffer of `BUFFER_SIZE + 1` bytes and reads from `fd` in a loop, appending each chunk to `stash` via `ft_strjoin` (while freeing the previous `stash`) until a `\n` is encountered or `read()` returns `0` (`EOF`).
-2. **Line Extraction (`get_line`):**
-   * Once `stash` holds a complete line or `EOF` is reached, `get_line` scans up to the first `\n` (or `\0`) and extracts that exact slice using `ft_substr`.
-3. **Stash Trimming (`get_remained`):**
-   * Any leftover characters after the extracted `\n` are sliced into a newly allocated string, the old `stash` is freed, and `stash` is updated to point to the remainder for the next `get_next_line()` call. If no characters remain, `stash` is freed and reset to `NULL`.
+1. **Buffered accumulation (`read_the_file`)**
+   * If `stash` already contains a newline from a previous call, it skips `read()` entirely.
+   * Otherwise it allocates a temporary buffer of `BUFFER_SIZE + 1` bytes and reads from `fd` in a loop, appending each chunk to `stash` through `ft_strjoin`. `ft_strjoin` tracks the length and capacity of the stash and doubles the capacity (freeing the old block) only when it runs out of room, so building a long line is linear instead of quadratic.
+   * The loop stops when a chunk contains `\n` or `read()` returns `0` (EOF). Only the new chunk is scanned for `\n`, since the stash had none before.
+2. **Line extraction (`get_line`)**
+   * Scans up to the first `\n` (or `\0`) and copies that slice, including the `\n`, with `ft_substr`. It returns `NULL` if the stash is empty.
+3. **Stash trimming (`get_remained`)**
+   * Copies whatever follows the `\n` into a new string, frees the old stash, and keeps the remainder for the next call. If nothing remains, the stash is freed and reset to `NULL`.
 
-### Bonus: Multiple File Descriptors (`stash[fd]`)
+## Bonus: Multiple File Descriptors
 
-To manage multiple open file descriptors simultaneously without losing each descriptor's reading state, the single static pointer is replaced with a **static array of pointers** (`static char *stash[1024]`):
+The single static pointer becomes a static array (`static char *stash[1024]`):
 
-* **Isolated State:** Each active file descriptor indexes its own dedicated stash slot (`stash[fd]`), preventing leftover bytes from one descriptor from overwriting or mixing with another.
-* **Bounds & Leak Protection:** Calls validate `0 <= fd < 1024` before indexing the array to prevent out-of-bounds memory access, and safely free and reset `stash[fd]` to `NULL` upon `EOF` or error.
+* **Isolated state:** each fd uses its own slot (`stash[fd]`), so leftover bytes from one file never mix with another.
+* **Bounds protection:** the fd is checked against `0 <= fd < 1024` before the array is indexed, and `stash[fd]` is freed and reset to `NULL` on EOF or error.
 
-### Justification
+## Justification
 
-* **Memory Efficiency:** Only one line plus at most one `BUFFER_SIZE` chunk resides in heap memory at any time, avoiding full-file buffering.
-* **Modularity & Norm Compliance:** Splitting the workflow into `read_the_file`, `get_line`, `get_remained`, and `my_free` keeps each function concise (under 25 lines per 42 Norminette rules) and isolates error cleanup so any `malloc` or `read` failure safely frees allocated memory and returns `NULL`.
+* **Memory:** memory depends on the length of the current line plus at most one extra chunk. The stash can be up to about twice the line length because of the capacity doubling. The whole file is never loaded.
+* **Modularity and Norm:** the work is split into `read_the_file`, `get_line`, `get_remained` and `my_free`, and every function is at most 25 lines. Every allocation failure frees what was allocated and returns `NULL`.
+* **Known limit:** if the caller stops reading before EOF, the leftover in the static stash stays allocated until the program exits. It is still reachable, not lost.
 
 ---
 

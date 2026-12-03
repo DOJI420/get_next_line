@@ -6,7 +6,7 @@
 /*   By: yibn-yah <yibn-yah@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/23 08:43:09 by yibn-yah          #+#    #+#             */
-/*   Updated: 2026/12/02 11:14:02 by yibn-yah         ###   ########.fr       */
+/*   Updated: 2026/12/02 15:07:11 by yibn-yah         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,28 +21,28 @@ char	*my_free(char *stash, char *buffer)
 
 char	*read_the_file(int fd, char *stash)
 {
-	char		*buffer;
-	ssize_t		bytes_read;
-	char		*temp;
+	char	*buffer;
+	ssize_t	bytes_read;
+	size_t	len;
+	size_t	cap;
 
 	if (ft_strchr(stash, '\n'))
 		return (stash);
 	buffer = malloc((size_t)BUFFER_SIZE + 1);
 	if (buffer == NULL)
 		return (my_free(stash, NULL));
-	buffer[0] = '\0';
+	len = ft_strlen(stash);
+	cap = len;
 	bytes_read = 1;
-	while (bytes_read > 0 && !ft_strchr(buffer, '\n'))
+	while (bytes_read > 0)
 	{
 		bytes_read = read(fd, buffer, BUFFER_SIZE);
 		if (bytes_read < 0)
 			return (my_free(stash, buffer));
 		buffer[bytes_read] = '\0';
-		temp = ft_strjoin(stash, buffer);
-		if (temp == NULL)
-			return (my_free(stash, buffer));
-		free(stash);
-		stash = temp;
+		stash = ft_strjoin(stash, buffer, &len, &cap);
+		if (stash == NULL || ft_strchr(buffer, '\n'))
+			break ;
 	}
 	free(buffer);
 	return (stash);
@@ -87,15 +87,8 @@ char	*get_next_line(int fd)
 	static char	*stash;
 	char		*line;
 
-	if (fd < 0 || BUFFER_SIZE < 1 || read(fd, 0, 0) < 0)
-	{
-		if (stash != NULL)
-		{
-			free(stash);
-			stash = NULL;
-		}
+	if (fd < 0 || BUFFER_SIZE < 1 )
 		return (NULL);
-	}
 	stash = read_the_file(fd, stash);
 	if (stash == NULL)
 		return (NULL);

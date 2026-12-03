@@ -16,39 +16,41 @@ size_t	ft_strlen(const char *str)
 {
 	size_t	len;
 
+	if (!str)
+		return (0);
 	len = 0;
 	while (str[len] != '\0')
 		len++;
 	return (len);
 }
 
-char	*ft_strjoin(const char *s1, const char *s2)
+char	*ft_strjoin(char *s1, const char *s2, size_t *len, size_t *cap)
 {
 	char	*joined;
+	size_t	s2_len;
 	size_t	i;
-	size_t	j;
 
-	if (s2 == NULL)
-		return (NULL);
-	if (s1 == NULL)
-		s1 = "";
-	joined = malloc(ft_strlen(s1) + ft_strlen(s2) + 1);
-	if (joined == NULL)
-		return (NULL);
-	i = 0;
-	j = 0;
-	while (s1[i] != '\0')
+	s2_len = ft_strlen(s2);
+	if (*len + s2_len + 1 > *cap)
 	{
-		joined[i] = s1[i];
-		i++;
+		if (*cap == 0)
+			*cap = 64;
+		while (*len + s2_len + 1 > *cap)
+			*cap *= 2;
+		joined = malloc(*cap);
+		if (!joined)
+			return (my_free(s1, NULL));
+		i = -1;
+		while (++i < *len)
+			joined[i] = s1[i];
+		free(s1);
+		s1 = joined;
 	}
-	while (s2[j] != '\0')
-	{
-		joined[i + j] = s2[j];
-		j++;
-	}
-	joined[i + j] = '\0';
-	return (joined);
+	i = -1;
+	while (++i <= s2_len)
+		s1[*len + i] = s2[i];
+	*len += s2_len;
+	return (s1);
 }
 
 char	*ft_strdup(char *str)
@@ -59,6 +61,8 @@ char	*ft_strdup(char *str)
 	if (str == NULL)
 		return (NULL);
 	dup = malloc(ft_strlen(str) + 1);
+	if (dup == NULL)
+		return (NULL);
 	i = 0;
 	while (str[i] != '\0')
 	{
@@ -100,8 +104,8 @@ char	*ft_substr(const char *str, unsigned int start, size_t len)
 	s_len = ft_strlen(str);
 	if (start > s_len)
 		len = 0;
-	if (len > start - s_len)
-		len = start - s_len;
+	else if (len > s_len - start)
+		len = s_len - start;
 	sub = malloc((len + 1) * sizeof(char));
 	if (sub == NULL)
 		return (NULL);
