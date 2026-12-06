@@ -6,7 +6,7 @@
 /*   By: yibn-yah <yibn-yah@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/23 08:43:22 by yibn-yah          #+#    #+#             */
-/*   Updated: 2026/12/02 14:10:30 by yibn-yah         ###   ########.fr       */
+/*   Updated: 2026/12/06 22:44:06 by yibn-yah         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,9 +23,11 @@
 size_t	ft_strlen(const char *str);
 char	*get_next_line(int fd);
 char	*ft_strchr(const char *str, int c);
-char	*ft_strdup(char *str);
-char	*ft_strjoin(char *s1, const char *s2, size_t *len, size_t *cap);
+char	*ft_strjoin(const char *s1, const char *s2);
 char	*ft_substr(char const *s, unsigned int start, size_t len);
-char	*my_free(char *stash, char *buffer);
 
 #endif
+
+/*1024 is the default maximum number of open file descriptors per process on Linux (you can check it with ulimit -n). 
+Since 1024 pointers only take 8 KB of memory and I safely guard against fd >= 1024, 
+it handles every valid open file without crashing or needing complex linked-list allocations.*/
