@@ -62,7 +62,7 @@ char	*get_line(char *stash)
 	return (line);
 }
 
-char	*get_remained(char *stash)
+char	*get_remained(char *stash, char **line)
 {
 	size_t	i;
 	char	*remain;
