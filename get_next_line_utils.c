@@ -61,7 +61,7 @@ char	*ft_strchr(const char *str, int c)
 	find = (unsigned char)c;
 	i = 0;
 	if (str == NULL)
-		str = "";
+		return (NULL);
 	while (str[i] != '\0')
 	{
 		if (str[i] == find)
