@@ -30,7 +30,7 @@ char	*get_next_line(int fd);
 
 ## Algorithm & Technical Choices
 
-To handle any buffer size (from `BUFFER_SIZE=1` up to values like `10000000`) without loading a whole file into memory, the algorithm keeps a persistent static stash (`static char *stash`) and works in three stages per call. It first rejects invalid input: `BUFFER_SIZE < 1`, a negative fd, or `read(fd, 0, 0) < 0` (closed or invalid fd). In those cases it frees the stash and returns `NULL`, so a closed fd never returns leftover text.
+To handle any buffer size (from `BUFFER_SIZE=1` up to values like `10000000`) without loading a whole file into memory, the algorithm keeps a persistent static stash (`static char *stash`) and works in three stages per call. It first rejects invalid input: `BUFFER_SIZE < 1`, a negative fd. In those cases it frees the stash and returns `NULL`, so a closed fd never returns leftover text.
 
 1. **Buffered accumulation (`read_the_file`)**
    * If `stash` already contains a newline from a previous call, it skips `read()` entirely.

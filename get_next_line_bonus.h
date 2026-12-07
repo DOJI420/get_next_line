@@ -27,7 +27,3 @@ char	*ft_strjoin(const char *s1, const char *s2);
 char	*ft_substr(char const *s, unsigned int start, size_t len);
 
 #endif
-
-/*1024 is the default maximum number of open file descriptors per process on Linux (you can check it with ulimit -n). 
-Since 1024 pointers only take 8 KB of memory and I safely guard against fd >= 1024, 
-it handles every valid open file without crashing or needing complex linked-list allocations.*/

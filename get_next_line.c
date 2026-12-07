@@ -62,7 +62,7 @@ char	*get_line(char *stash)
 	return (line);
 }
 
-char	*get_remained(char *stash)
+char	*get_remained(char *stash, char **line)
 {
 	size_t	i;
 	char	*remain;
@@ -79,6 +79,12 @@ char	*get_remained(char *stash)
 	}
 	remain = ft_substr(stash, i + 1, ft_strlen(stash) - i - 1);
 	free(stash);
+	if (remain == NULL)
+	{
+		free(*line);
+		*line = NULL;
+		return (NULL);
+	}
 	return (remain);
 }
 
@@ -99,6 +105,6 @@ char	*get_next_line(int fd)
 		stash = NULL;
 		return (NULL);
 	}
-	stash = get_remained(stash);
+	stash = get_remained(stash, &line);
 	return (line);
 }
