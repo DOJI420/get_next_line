@@ -6,7 +6,7 @@
 /*   By: yibn-yah <yibn-yah@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/23 08:43:09 by yibn-yah          #+#    #+#             */
-/*   Updated: 2026/12/06 22:43:25 by yibn-yah         ###   ########.fr       */
+/*   Updated: 2026/12/07 19:38:52 by yibn-yah         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -105,6 +105,6 @@ char	*get_next_line(int fd)
 		stash[fd] = NULL;
 		return (NULL);
 	}
-	stash[fd] = get_remained(stash[fd],  &line);
+	stash[fd] = get_remained(stash[fd], &line);
 	return (line);
 }
